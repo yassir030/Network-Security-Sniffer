@@ -88,7 +88,7 @@ On shutdown, the program attempts to restore the genuine ARP mappings for both d
 
 ## What the tool does not collect
 
-The analyzer intentionally does not inspect HTTP request bodies or raw payloads. It does not extract usernames, passwords, cookies, session tokens, or other credentials. HTTPS application contents remain encrypted and are not decoded by this tool.
+The analyzer intentionally does not inspect HTTP request bodies or raw payloads. HTTP query strings are stripped before request paths are logged. It does not extract usernames, passwords, cookies, session tokens, or other credentials. HTTPS application contents remain encrypted and are not decoded by this tool.
 
 ## Tests
 
