@@ -15,6 +15,7 @@ import os
 import platform
 import threading
 import time
+from urllib.parse import urlsplit
 from collections import Counter
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -128,7 +129,7 @@ class TrafficAnalyzer:
             if packet.haslayer(http.HTTPRequest):
                 request = packet[http.HTTPRequest]
                 host = decode_value(getattr(request, "Host", b"")).strip()
-                path = decode_value(getattr(request, "Path", b"/")).strip()
+                path = urlsplit(decode_value(getattr(request, "Path", b"/")).strip()).path or "/"
                 if host:
                     with self._lock:
                         self.packet_counts["HTTP"] += 1
