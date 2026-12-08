@@ -53,11 +53,18 @@ class NetworkSnifferTests(unittest.TestCase):
         self.assertEqual(analyzer.snapshot()["dns_queries"], [("example.org", 1)])
         self.assertEqual(analyzer.snapshot()["packets"], {"DNS": 1})
 
-    def test_http_request_records_host_and_path_only(self):
-        request = type("HTTPRequest", (), {"Host": b"example.org", "Path": b"/status"})()
+    def test_http_request_records_host_and_strips_query_parameters(self):
+        request = type("HTTPRequest", (), {
+            "Host": b"example.org",
+            "Path": b"/status?access_token=secret-value",
+        })()
         packet = FakePacket({sniffer.http.HTTPRequest: request})
         analyzer = sniffer.TrafficAnalyzer()
-        analyzer.process_packet(packet)
+        with self.assertLogs("network_sniffer", level="INFO") as captured:
+            analyzer.process_packet(packet)
+        output = " ".join(captured.output)
+        self.assertIn("example.org/status", output)
+        self.assertNotIn("secret-value", output)
         self.assertEqual(analyzer.snapshot()["http_hosts"], [("example.org", 1)])
         self.assertEqual(analyzer.snapshot()["packets"], {"HTTP": 1})
 
